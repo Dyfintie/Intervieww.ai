@@ -41,7 +41,7 @@ export default function LandingPage() {
         <section className="max-w-5xl mx-auto w-full text-center flex flex-col items-center">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-indigo-500/30 bg-indigo-500/10 text-indigo-300 text-xs font-medium mb-8 backdrop-blur-sm">
             <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse" />
-            Powered by DeepSeek V4
+            Powered by Mistral Large
           </div>
           
           <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight leading-[1.1] mb-6">
@@ -135,7 +135,7 @@ export default function LandingPage() {
               {
                 icon: BrainCircuit,
                 title: "Deep Reasoning",
-                desc: "Powered by DeepSeek V4 to accurately evaluate complex technical answers, coding architecture, and system design logic.",
+                desc: "Powered by Mistral Large to accurately evaluate complex technical answers, coding architecture, and system design logic.",
                 colorClass: "text-purple-400",
                 bgClass: "bg-purple-500/10 border-purple-500/20"
               },

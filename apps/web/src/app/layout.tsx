@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Intervieww.ai — Ace Your Next Interview with AI",
     description:
-      "Practice with a realistic voice-first AI interviewer powered by DeepSeek V4.",
+      "Practice with a realistic voice-first AI interviewer powered by Mistral Large.",
     type: "website",
   },
 };

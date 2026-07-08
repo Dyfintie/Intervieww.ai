@@ -5,17 +5,17 @@ import { logger } from '../../utils/logger.js';
 
 export class FeedbackEngine implements IFeedbackService {
   private client: OpenAI;
-  private defaultModel = 'deepseek-ai/deepseek-v4-flash';
+  private defaultModel = 'mistral-large';
 
   constructor() {
-    const apiKey = process.env.NVIDIA_API_KEY;
+    const apiKey = process.env.NARAYA_API_KEY;
     if (!apiKey) {
-      logger.warn('NVIDIA_API_KEY is not set. Feedback evaluation will fail.');
+      logger.warn('NARAYA_API_KEY is not set. Feedback evaluation will fail.');
     }
     
     this.client = new OpenAI({
       apiKey: apiKey || '',
-      baseURL: 'https://integrate.api.nvidia.com/v1',
+      baseURL: 'https://router.bynara.id/v1',
     });
   }
 
@@ -50,10 +50,7 @@ Output format:
         messages: [{ role: 'user', content: prompt }],
         temperature: 0.2, // Low temp for more deterministic evaluation
         max_tokens: 4000,
-        response_format: { type: 'json_object' },
-        extra_body: {
-          chat_template_kwargs: { "thinking": true, "reasoning_effort": "high" }
-        }
+        response_format: { type: 'json_object' }
       });
 
       let content = response.choices[0]?.message?.content || '{}';

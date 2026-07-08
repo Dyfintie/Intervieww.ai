@@ -24,6 +24,20 @@ export function createSessionRouter(sessionRepo: SupabaseSessionRepo, scoreRepo?
       }
 
       const { role, difficulty } = result.data;
+      
+      // Ensure the user exists in public.users (Supabase Auth doesn't automatically sync to public schema without a trigger)
+      const { supabase } = await import('../config/supabase.js');
+      const { error: upsertErr } = await supabase.from('users').upsert({
+        id: req.user.id,
+        email: req.user.email,
+        display_name: req.user.displayName,
+        password_hash: 'supabase_auth' // Dummy hash since they use Supabase Auth
+      }, { onConflict: 'id' });
+
+      if (upsertErr) {
+        throw new Error(`Failed to sync user to public schema: ${upsertErr.message}`);
+      }
+
       const session = await sessionRepo.createSession(req.user.id, null, role, difficulty);
       res.status(201).json(session);
     } catch (err: any) {

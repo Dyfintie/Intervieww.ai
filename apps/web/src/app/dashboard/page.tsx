@@ -55,7 +55,10 @@ export default function DashboardPage() {
         body: JSON.stringify({ role: "Software Engineer", difficulty })
       });
 
-      if (!res.ok) throw new Error("Failed to create session");
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(`Failed to create session: ${res.status} ${text}`);
+      }
       const data = await res.json();
       router.push(`/interview/${data.id}`);
     } catch (err) {
@@ -99,7 +102,7 @@ export default function DashboardPage() {
       <div className="flex justify-between items-end mb-10">
         <div>
           <h1 className="text-3xl font-bold tracking-tight mb-2">Dashboard Overview</h1>
-          <p className="text-slate-400">Welcome back, {user?.display_name || "Guest"}. Here's your recent performance.</p>
+          <p className="text-slate-400">Welcome back, {user?.displayName || "Guest"}. Here's your recent activity.</p>
         </div>
       </div>
 

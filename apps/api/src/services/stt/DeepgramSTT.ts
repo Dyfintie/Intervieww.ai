@@ -15,6 +15,12 @@ export class DeepgramSTT implements ISTTService {
   }
 
   async transcribe(audioBuffer: Buffer, mimeType: string): Promise<TranscriptResult> {
+    logger.info({ 
+      bufferSize: audioBuffer.length, 
+      mimeType,
+      first8bytes: audioBuffer.slice(0, 8).toString('hex'),
+    }, 'Deepgram STT: starting transcription');
+
     try {
       // v5: transcribeFile returns HttpResponsePromise, throws BadRequestError on failure
       // mimetype is NOT a valid field in v5 — omit it, Deepgram auto-detects from bytes
@@ -34,11 +40,11 @@ export class DeepgramSTT implements ISTTService {
       const confidence = result?.results?.channels[0]?.alternatives[0]?.confidence || 0;
       const durationMs = (result?.metadata?.duration || 0) * 1000;
 
-      logger.info({ text, confidence, durationMs }, 'STT transcription complete');
+      logger.info({ text: text.substring(0, 100), confidence, durationMs, bufferSize: audioBuffer.length }, 'Deepgram STT: transcription complete');
 
       return { text, confidence, durationMs, language: 'en' };
     } catch (err: any) {
-      logger.error({ err }, 'Deepgram transcription failed');
+      logger.error({ err: err.message, statusCode: err.statusCode, body: err.body }, 'Deepgram transcription failed');
       throw new Error(`STT Failed: ${err.message}`);
     }
   }

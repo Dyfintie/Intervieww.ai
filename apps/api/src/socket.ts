@@ -1,23 +1,24 @@
 import { Server, Socket } from 'socket.io';
 import { orchestrator, scoreRepo, sessionRepo } from './di/container.js';
 import { logger } from './utils/logger.js';
-import jwt from 'jsonwebtoken';
-
-const SUPABASE_JWT_SECRET = process.env.SUPABASE_JWT_SECRET || 'your-supabase-jwt-secret';
+import { supabase } from './config/supabase.js';
 
 export function setupSocketServer(io: Server) {
-  // Middleware for Socket Auth
-  io.use((socket, next) => {
+  // Middleware for Socket Auth — use Supabase to verify ES256 tokens
+  io.use(async (socket, next) => {
     const token = socket.handshake.auth.token;
     if (!token) {
       return next(new Error('Authentication error'));
     }
     try {
-      const decoded = jwt.verify(token, SUPABASE_JWT_SECRET) as any;
+      const { data: { user }, error } = await supabase.auth.getUser(token);
+      if (error || !user) {
+        return next(new Error('Authentication error'));
+      }
       socket.data.user = {
-        id: decoded.sub,
-        email: decoded.email,
-        displayName: decoded.user_metadata?.full_name || decoded.user_metadata?.display_name || decoded.email.split('@')[0],
+        id: user.id,
+        email: user.email || '',
+        displayName: user.user_metadata?.full_name || user.user_metadata?.name || user.user_metadata?.display_name || user.email?.split('@')[0] || 'User',
       };
       next();
     } catch (err) {
