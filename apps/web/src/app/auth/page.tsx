@@ -58,7 +58,7 @@ export default function AuthPage() {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: `${window.location.origin}/dashboard`
+          redirectTo: typeof window !== 'undefined' ? `${window.location.origin}/dashboard` : undefined
         }
       });
       if (error) throw error;
